@@ -35,7 +35,7 @@ Quản trị viên đăng nhập qua `/login` để nhìn thấy mục **Sàng l
 
 Đặt `SUBMISSION_STORAGE=sqlite` trong `.env.local` để dùng cơ sở dữ liệu SQLite trên máy chạy website. Ứng dụng tạo `.data/revision.sqlite` khi đọc hoặc lưu phiếu lần đầu. Tắt và mở lại website vẫn giữ nguyên các phiếu đã lưu. Để sao lưu, dừng máy chủ rồi sao chép tệp SQLite đến nơi dành riêng cho ban tổ chức.
 
-Mở [trang quản trị](http://localhost:3000/login), đăng nhập rồi bấm **Tải Excel** hoặc **Tải CSV**. Cả hai nút xuất toàn bộ phiếu, kể cả khi bảng đang lọc. Excel chia thành các tab YYYY-MM-DD theo ngày điền phiếu. CSV có một bảng, gồm cột ngày điền phiếu để lọc. Để xem đủ các tab trên Google Sheets khi dùng SQLite, tải Excel và mở tệp bằng Google Sheets trên Google Drive. Giữ các tệp xuất ở nơi riêng tư vì chúng chứa hồ sơ học sinh.
+Mở [trang quản trị](http://localhost:3000/login), đăng nhập rồi bấm **Tải Excel** hoặc **Tải CSV**. Cả hai nút xuất toàn bộ phiếu, kể cả khi bảng đang lọc. Excel gồm đúng hai trang tính: Phieu sang loc chứa toàn bộ dữ liệu 32 cột và Dashboard chứa bốn biểu đồ cùng số liệu tổng hợp. Biểu đồ Excel được nhúng dưới dạng ảnh tại thời điểm xuất. CSV có một bảng, gồm cột ngày điền phiếu để lọc. Để xem đủ các tab trên Google Sheets khi dùng SQLite, tải Excel và mở tệp bằng Google Sheets trên Google Drive. Giữ các tệp xuất ở nơi riêng tư vì chúng chứa hồ sơ học sinh.
 
 Khi chuyển sang `SUBMISSION_STORAGE=google-sheets`, ứng dụng đọc và ghi trực tiếp vào bảng tính đã cấu hình. Muốn chuyển các phiếu local, tải CSV trước khi đổi chế độ và nhập vào tab `Submissions` của bảng tính mới còn trống. Giữ ngày khám ở dạng văn bản ISO `YYYY-MM-DD`. Dữ liệu giữa hai nguồn được chuyển thủ công.
 
@@ -79,3 +79,11 @@ Phiếu gồm trường học và ngày điền phiếu, cùng sáu thông số 
 Trường học mặc định là **Trường TH&THCS Chư Đang Ya** và có thể chỉnh trong phiếu. Lớp gồm 1A, 1B, 1C đến 5A, 5B, 5C. Dữ liệu đã lưu với tên lớp cũ được giữ nguyên và vẫn có thể lọc, xem hoặc xuất.
 
 Ngày điền phiếu quyết định tab xuất, còn ngày khám ghi nhận ngày thực hiện khám. Với dữ liệu cũ thiếu trường mới, phần thông số để trống và ngày điền phiếu được lấy từ thời gian nộp.
+
+## Dashboard trực tiếp
+
+Sau khi đăng nhập, mở mục Sàng lọc để xem dashboard. Chọn Nhập phiếu sàng lọc để mở biểu mẫu. Dashboard tự tải dữ liệu mới mỗi 10 giây và khi quay lại tab, tạm ngừng tải khi tab bị ẩn. Khi kết nối lỗi, dữ liệu gần nhất được giữ và trạng thái cập nhật báo lỗi. Phiên hết hạn sẽ chuyển về đăng nhập.
+
+Dashboard đếm số phiếu (bao gồm những lần khám lại), số phiếu có dấu hiệu, lượt khám hôm nay và số phiếu có ghi thị lực không kính. Bốn biểu đồ thể hiện số phiếu theo lớp, theo ngày điền, số phiếu ghi nhận từng dấu hiệu và số lượng nhóm có/chưa ghi nhận dấu hiệu. Một phiếu có thể có nhiều dấu hiệu. Dashboard tổng hợp toàn bộ dữ liệu, bộ lọc bên dưới áp dụng cho danh sách phiếu.
+
+Tải Excel xuất bản chụp dữ liệu hiện có ở máy chủ. Biểu đồ là ảnh có bảng số liệu kèm theo, cần xuất lại để nhận dữ liệu mới. Google Sheets trực tiếp vẫn ghi phiếu vào các tab theo ngày.
