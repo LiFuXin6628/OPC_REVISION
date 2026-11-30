@@ -9,7 +9,8 @@ export default function Success() {
     <h1 className="page-title">Đã lưu phiếu sàng lọc</h1>
     <p className="lede">Bạn có thể tiếp tục nhập phiếu cho học sinh kế tiếp.</p>
     <div className="cluster">
-      <Action href="/screening"><Plus aria-hidden="true" /> Nhập tiếp học sinh khác</Action>
+      <Action href="/screening?view=form"><Plus aria-hidden="true" /> Nhập tiếp học sinh khác</Action>
+      <Action href="/screening" variant="alt">Xem dashboard</Action>
       <Action href="/" variant="alt">Về trang chủ</Action>
     </div>
   </div></div>;

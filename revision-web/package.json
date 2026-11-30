@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "sharp": "0.35.5",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.0",
     "@fontsource-variable/sora": "^5.2.0",
     "exceljs": "^4.4.0",

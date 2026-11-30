@@ -1,8 +1,10 @@
-"use client";
+﻿"use client";
 
 import { Download, ExternalLink, LogOut } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
+import { AnalyticsPanel } from "./analytics-panel";
+import { useLiveSubmissions } from "@/hooks/use-live-submissions";
 import { grades, symptoms } from "@/lib/constants";
 import type { Submission } from "@/types";
 
@@ -10,9 +12,10 @@ function normalize(value: string) {
   return value.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
 }
 
-export function Dashboard({ submissions, sheetUrl, today, loadFailed }: {
+export function Dashboard({ submissions: initialSubmissions, sheetUrl, today, loadFailed: initiallyFailed }: {
   submissions: Submission[]; sheetUrl: string | null; today: string; loadFailed: boolean;
 }) {
+  const { submissions, loadFailed, status } = useLiveSubmissions(initialSubmissions, initiallyFailed);
   const [query, setQuery] = useState("");
   const [grade, setGrade] = useState("");
   const [symptom, setSymptom] = useState("");
@@ -46,7 +49,7 @@ export function Dashboard({ submissions, sheetUrl, today, loadFailed }: {
   return <div className="stack gap-6">
     <div className="cluster justify-between">
       <div className="cluster">
-        <Link className="button" href="/screening">Nhập phiếu sàng lọc</Link>
+        <Link className="button" href="/screening?view=form">Nhập phiếu sàng lọc</Link>
         {!loadFailed && <>
         <a className="button" href="/api/submissions?format=xlsx"><Download aria-hidden="true" /> Tải Excel</a>
         <a className="button alt" href="/api/submissions?format=csv"><Download aria-hidden="true" /> Tải CSV</a>
@@ -55,14 +58,16 @@ export function Dashboard({ submissions, sheetUrl, today, loadFailed }: {
       </div>
       <button className="button alt" disabled={pending} onClick={logout}><LogOut aria-hidden="true" /> Đăng xuất</button>
     </div>
-    {!loadFailed && <p className="text-sm">Excel chia trang tính theo ngày điền phiếu và chứa đủ thông số của hai mắt. CSV chứa toàn bộ phiếu trong một bảng.{!sheetUrl && " Để xem nhiều trang tính trên Google Sheets, tải Excel rồi mở tệp bằng Google Sheets trên Google Drive."}</p>}
+    {!loadFailed && <p className="text-sm">Excel gồm hai trang tính: dữ liệu phiếu và dashboard biểu đồ, chứa đủ thông số của hai mắt. CSV chứa toàn bộ phiếu trong một bảng.{!sheetUrl && " Để xem nhiều trang tính trên Google Sheets, tải Excel rồi mở tệp bằng Google Sheets trên Google Drive."}</p>}
     {message && <p className="error" role="alert">{message}</p>}
     {loadFailed ? <div className="error stack" role="alert"><p>Không thể đọc dữ liệu sàng lọc. Vui lòng thử lại hoặc kiểm tra cấu hình lưu trữ.</p><div><a href="/dashboard" className="text-link font-bold">Thử tải lại</a></div></div> : <>
+    <p className="text-sm" role="status">{status}</p>
     <dl className="stats">
       {stats.map(({ value, label }) => <div className="stat" key={label}>
         <dt><span>{label}</span></dt><dd><strong>{value}</strong></dd>
       </div>)}
     </dl>
+    <AnalyticsPanel submissions={submissions} />
     <section className="card stack">
       <h2>Danh sách phiếu</h2>
       <div className="cards-grid">
@@ -111,3 +116,4 @@ export function Dashboard({ submissions, sheetUrl, today, loadFailed }: {
     </>}
   </div>;
 }
+
