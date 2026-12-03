@@ -4,6 +4,7 @@ import { ArrowDownRight, ArrowUpRight, HeartHandshake, MapPin } from "lucide-rea
 import { Action } from "@/components/ui/action";
 import { Activities } from "@/components/public/campaign";
 import { assets, project } from "@/lib/constants";
+import { EventLocations } from "@/components/public/event-locations";
 
 export default function Home() {
   return <>
@@ -13,7 +14,7 @@ export default function Home() {
         <Slogan />
       </div>
       <div className="hero-copy motion-intro">
-        <p className="lede">RE:VISION giúp trẻ em tại Gia Lai được kiểm tra thị lực, biết cách chăm sóc mắt và có kính phù hợp khi cần.</p>
+        <p className="lede">Ngày {project.eventDateLabel}, RE:VISION sẽ đến với học sinh {project.school} tại Gia Lai để kiểm tra thị lực, hướng dẫn chăm sóc mắt và hỗ trợ kính phù hợp.</p>
         <div className="cluster">
           <Action href="/contribute" variant="rose">Ủng hộ dự án <ArrowUpRight aria-hidden="true" /></Action>
           <Action href="/about" variant="alt">Về dự án <ArrowDownRight aria-hidden="true" /></Action>
@@ -21,9 +22,10 @@ export default function Home() {
       </div>
       <figure className="hero-image motion-intro motion-media">
         <Image src={assets.banner} alt="Minh họa trao tặng gọng kính cho RE:VISION" width={1600} height={400} sizes="(max-width: 1248px) 100vw, 1200px" priority />
-        <figcaption><MapPin size={16} aria-hidden="true" /> {project.location} · Điểm trường sẽ được công bố khi xác nhận</figcaption>
+        <figcaption><MapPin size={16} aria-hidden="true" /> Xã Biển Hồ, {project.location} · Hai điểm trường</figcaption>
       </figure>
     </section>
+    <div className="wrap mt-8"><EventLocations /></div>
     <section className="section wrap stack">
       <h2 data-motion-reveal="heading">Hoạt động tại điểm trường</h2>
       <Activities />
