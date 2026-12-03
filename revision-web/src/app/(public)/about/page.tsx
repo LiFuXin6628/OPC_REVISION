@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Activities } from "@/components/public/campaign";
 import { Action } from "@/components/ui/action";
 import { project } from "@/lib/constants";
+import { EventLocations } from "@/components/public/event-locations";
 
 export const metadata = { title: "Về dự án" };
 
@@ -24,11 +25,12 @@ export default function About() {
         className="h-auto w-full self-center rounded-[var(--radius)] motion-intro motion-media"
       />
     </section>
+    <EventLocations />
     <section className="stack"><h2 data-motion-reveal="heading">Hoạt động tại điểm trường</h2><Activities /></section>
     <section className="feature stack" data-motion-reveal="panel">
       <h2>Liên hệ ban tổ chức</h2>
       {project.organizers.map(person => <p key={person.name}>{person.role} · {person.name} · <a className="text-link" href={`tel:+84${person.phone.replaceAll(" ", "").slice(1)}`}>{person.phone}</a></p>)}
-      <p>Các thành viên khác: Vũ Công Chính, Lê Phúc Tân và Lê Mai Ngọc Linh.</p>
+      <p>Các thành viên khác: Vũ Công Chính, Lê Phúc Tân, Trần Bá Minh Triết và Lê Mai Ngọc Linh.</p>
       <p>Fanpage <a className="font-bold text-brand underline underline-offset-4" href={project.facebook}>RE:VISION Project</a></p>
       <div><Action href={`mailto:${project.email}`} variant="alt">Gửi email cho ban tổ chức</Action></div>
     </section>

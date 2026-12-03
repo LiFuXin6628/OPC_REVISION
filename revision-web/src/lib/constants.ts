@@ -18,6 +18,13 @@ export const grades = [
 export const defaultSchool = "Trường TH&THCS Chư Đang Ya";
 export const genders = ["Nam", "Nữ", "Khác"] as const;
 export const project = {
+  school: "Trường Tiểu học & Trung học cơ sở Chư Đang Ya",
+  eventDate: "2026-12-07",
+  eventDateLabel: "07/12/2026",
+  campuses: [
+    { name: "Điểm trường chính", address: "Làng Chư Đang Ya, xã Biển Hồ, Gia Lai" },
+    { name: "Phân hiệu", address: "Thôn Chư Jo, xã Biển Hồ, Gia Lai" },
+  ],
   location: "Gia Lai",
   email: "revision.project.opc@gmail.com",
   facebook: "https://www.facebook.com/profile.php?id=61596085415003",

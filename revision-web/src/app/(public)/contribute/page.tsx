@@ -29,7 +29,7 @@ export default function Contribute() {
       <header className="stack motion-intro">
         <p className="eyebrow">Đóng góp và tài trợ</p>
         <h1 className="page-title">Đồng hành cùng RE:VISION</h1>
-        <p className="lede">Sự hỗ trợ của bạn giúp trẻ em tại Gia Lai được kiểm tra thị lực và có kính phù hợp khi cần.</p>
+        <p className="lede">Đồng hành cùng RE:VISION trong chương trình ngày {project.eventDateLabel} tại hai điểm của {project.school}, xã Biển Hồ, Gia Lai, để các em được kiểm tra thị lực và có kính phù hợp khi cần.</p>
         <div><Action href="#cach-dong-gop" variant="alt">Xem các cách đóng góp</Action></div>
       </header>
       <a className="donation-qr-image" href="/assets/donation-qr.png" target="_blank" rel="noreferrer" aria-label="Mở ảnh mã QR ủng hộ ở tab mới">
