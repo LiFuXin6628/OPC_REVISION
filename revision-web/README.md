@@ -39,7 +39,35 @@ Mở [trang quản trị](http://localhost:3000/login), đăng nhập rồi bấ
 
 Khi chuyển sang `SUBMISSION_STORAGE=google-sheets`, ứng dụng đọc và ghi trực tiếp vào bảng tính đã cấu hình. Muốn chuyển các phiếu local, tải CSV trước khi đổi chế độ và nhập vào tab `Submissions` của bảng tính mới còn trống. Giữ ngày khám ở dạng văn bản ISO `YYYY-MM-DD`. Dữ liệu giữa hai nguồn được chuyển thủ công.
 
-## Cấu hình Google Sheets
+## Lưu dữ liệu online bằng Turso
+
+Vercel dùng Turso để lưu dữ liệu bền vững. Đăng nhập tại https://app.turso.tech, tạo database mới cho RE:VISION, sao chép Database URL và tạo token có quyền đọc, ghi (Read & Write). Tên nút trên dashboard có thể thay đổi, cần lấy đúng URL database và Database Authentication Token.
+
+Trong Vercel → project opc-revision → Environment Variables, chọn Production và điền:
+
+| Key | Value |
+| --- | --- |
+| SUBMISSION_STORAGE | turso |
+| TURSO_DATABASE_URL | URL của database, dạng libsql://…turso.io hoặc HTTPS |
+| TURSO_AUTH_TOKEN | Token có quyền đọc và ghi |
+
+Đặt token ở loại Secret. Giữ ba biến ADMIN_USERNAME, ADMIN_PASSWORD và JWT_SECRET cho đăng nhập. Sau khi lưu cấu hình, deploy mã mới từ GitHub rồi Redeploy nếu cần áp dụng biến mới. Ứng dụng tự tạo bảng submissions ở lần đọc/ghi đầu tiên, rồi lưu toàn bộ thông số phiếu trong bảng này. Dashboard và Excel đọc từ cùng nguồn Turso. Các biến GOOGLE_* chỉ được dùng khi chủ động chọn google-sheets.
+
+Local có thể tiếp tục đặt SUBMISSION_STORAGE=sqlite trong .env.local. Muốn kiểm tra bằng cùng database online, đặt SUBMISSION_STORAGE=turso và hai biến TURSO_* vào .env.local rồi khởi động lại máy chủ. Chọn database riêng cho dữ liệu thử.
+
+### Chuyển các phiếu SQLite cũ sang Turso
+
+Thêm TURSO_DATABASE_URL và TURSO_AUTH_TOKEN vào .env.local, giữ tệp .data/revision.sqlite, rồi chạy từ thư mục revision-web:
+
+```powershell
+npm.cmd run import:turso
+```
+
+Công cụ đọc SQLite và nhập sang Turso, giữ ngày nộp và toàn bộ nội dung phiếu. Mỗi phiếu đã nhập có dấu nhận để khi chạy lại sau lỗi không bị nhập thêm lần nữa. Phiếu từng được chuyển thủ công trước đây cần được đối chiếu riêng. Database online cấp STT mới cho các phiếu nhập. Tệp SQLite gốc tiếp tục được giữ để dùng local.
+
+Trước khi dùng tại điểm trường, đăng nhập trên tên miền Vercel, gửi một phiếu thử, kiểm tra dashboard, tải Excel, rồi tải lại trang để xác nhận phiếu đã được lưu.
+
+## Cấu hình Google Sheets (tùy chọn)
 
 Chọn `SUBMISSION_STORAGE=google-sheets` để dùng nguồn này. Máy chủ cần Internet để đọc và ghi bảng tính.
 
@@ -63,9 +91,9 @@ Tạo bí mật ngẫu nhiên bằng `node -e "console.log(require('node:crypto'
 ## Triển khai Vercel
 
 1. Import repo vào Vercel, chọn preset **Next.js** và đặt **Root Directory** thành `revision-web`.
-2. Chọn phiên bản Node.js 22 hoặc mới hơn. Đặt `SUBMISSION_STORAGE=google-sheets` và thêm sáu biến kết nối và đăng nhập trong **Settings → Environment Variables** cho môi trường cần dùng. Dùng bảng tính riêng cho các lần thử nếu cấu hình Preview.
+2. Chọn phiên bản Node.js 22 hoặc mới hơn. Đặt `SUBMISSION_STORAGE=turso`, thêm `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` và ba biến đăng nhập trong **Settings → Environment Variables** cho môi trường cần dùng. Dùng bảng tính riêng cho các lần thử nếu cấu hình Preview.
 3. Deploy. Các API dùng Node.js Functions. Edge Middleware kiểm tra phiên trên `/dashboard` và `/screening`. Trang và API quản trị cũng kiểm tra phiên trước khi truy xuất hoặc ghi dữ liệu. Cấu hình biến mới cần được áp dụng bằng một deployment mới.
-4. Trên tên miền HTTPS, kiểm tra một phiếu thử từ lúc điền đến lúc thấy đủ 32 cột trong Google Sheets. Đăng nhập, lọc phiếu và tải cả Excel lẫn CSV. Xóa bản ghi thử trước khi mở đợt sàng lọc.
+4. Trên tên miền HTTPS, kiểm tra một phiếu thử từ lúc điền đến lúc xuất được đủ 32 cột trong Excel. Đăng nhập, lọc phiếu và tải cả Excel lẫn CSV. Xóa bản ghi thử trước khi mở đợt sàng lọc.
 5. Nếu cấu hình Vercel Firewall, đặt giới hạn yêu cầu phù hợp cho `POST /api/auth` và `POST /api/screening`.
 
 `npm.cmd run typecheck` kiểm tra TypeScript. `npm.cmd run build` tạo bản production và `npm.cmd start` chạy bản build. Trong bảng điều khiển, KPI “Có dấu hiệu cần kiểm tra” đếm phiếu có ít nhất một dấu hiệu được chọn. Mỗi lần khám là một phiếu. Các lần khám lại được giữ trong lịch sử và phân theo ngày điền phiếu. Phiếu cùng ngày nằm chung một tab. Ứng dụng giữ các phiếu có cùng tên vì học sinh có thể trùng tên. Ngày khám mặc định và KPI hôm nay dùng múi giờ Việt Nam. Excel và CSV xuất toàn bộ phiếu.

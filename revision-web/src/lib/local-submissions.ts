@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { Student, Submission } from "@/types";
 import { normalizeStoredStudent } from "./submission-data";
+import { submissionTableSql } from "./submission-schema";
 
 function withDatabase<T>(operation: (db: DatabaseSync) => T): T {
   const directory = join(process.cwd(), ".data");
@@ -11,14 +12,8 @@ function withDatabase<T>(operation: (db: DatabaseSync) => T): T {
 
   const db = new DatabaseSync(join(directory, "revision.sqlite"));
   try {
-    db.exec(`
-      PRAGMA busy_timeout = 5000;
-      CREATE TABLE IF NOT EXISTS submissions (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        student_json TEXT NOT NULL,
-        submitted_at TEXT NOT NULL
-      ) STRICT;
-    `);
+    db.exec("PRAGMA busy_timeout = 5000");
+    db.exec(submissionTableSql);
     return operation(db);
   } finally {
     db.close();

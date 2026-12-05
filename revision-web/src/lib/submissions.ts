@@ -1,28 +1,31 @@
 import "server-only";
-import * as sheets from "./google-sheets";
-import { appendLocalSubmission, readLocalSubmissions } from "./local-submissions";
 import type { Student, Submission } from "@/types";
 
-function isLocalStorage() {
-  const storage = process.env.SUBMISSION_STORAGE || "google-sheets";
-  if (storage === "google-sheets") return false;
-  if (storage === "sqlite" && !process.env.VERCEL) return true;
-
-  throw new Error("Invalid or unsupported submission storage.");
+function storageProvider() {
+  const storage = process.env.SUBMISSION_STORAGE?.trim() || (process.env.VERCEL ? "turso" : "sqlite");
+  if (storage === "sqlite" && process.env.VERCEL) throw new Error("Use Turso storage on Vercel.");
+  if (!["sqlite", "turso", "google-sheets"].includes(storage)) throw new Error("Invalid submission storage.");
+  return storage;
 }
 
 export async function appendSubmission(student: Student): Promise<void> {
-  if (isLocalStorage()) {
-    appendLocalSubmission(student);
-  } else {
-    await sheets.appendSubmission(student);
+  switch (storageProvider()) {
+    case "sqlite": return (await import("./local-submissions")).appendLocalSubmission(student);
+    case "turso": return (await import("./turso-submissions")).appendTursoSubmission(student);
+    default: return (await import("./google-sheets")).appendSubmission(student);
   }
 }
 
 export async function readSubmissions(): Promise<Submission[]> {
-  return isLocalStorage() ? readLocalSubmissions() : sheets.readSubmissions();
+  switch (storageProvider()) {
+    case "sqlite": return (await import("./local-submissions")).readLocalSubmissions();
+    case "turso": return (await import("./turso-submissions")).readTursoSubmissions();
+    default: return (await import("./google-sheets")).readSubmissions();
+  }
 }
 
 export function submissionSheetUrl() {
-  return process.env.SUBMISSION_STORAGE === "sqlite" ? null : sheets.googleSheetUrl();
+  const id = process.env.GOOGLE_SHEET_ID;
+  return storageProvider() === "google-sheets" && id
+    ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(id)}/edit` : null;
 }

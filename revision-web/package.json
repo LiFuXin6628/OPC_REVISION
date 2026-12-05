@@ -9,12 +9,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "import:turso": "node scripts/import-sqlite-to-turso.mjs"
   },
   "dependencies": {
-    "sharp": "0.35.5",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.0",
     "@fontsource-variable/sora": "^5.2.0",
+    "@libsql/client": "^0.18.0",
     "exceljs": "^4.4.0",
     "google-auth-library": "^10.0.0",
     "jose": "^6.0.0",
@@ -22,6 +23,7 @@
     "next": "15.5.29",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "sharp": "0.35.5",
     "zod": "^4.0.0"
   },
   "devDependencies": {
