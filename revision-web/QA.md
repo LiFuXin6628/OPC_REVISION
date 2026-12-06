@@ -76,3 +76,7 @@ Sau đó, tại `revision-web`, chạy `node scripts/qa-http.mjs`. Ca HTTP để
 Chưa nghiệm thu trực quan trên trình duyệt thật hoặc các kích thước màn hình: dịch vụ trình duyệt nhúng không khả dụng; điều khiển cửa sổ website bị lỗi phiên. Truy cập cửa sổ Chrome đang mở Google Drive riêng tư bị bộ duyệt tự động từ chối vì nằm ngoài phạm vi. Đã hoàn tất kiểm tra DOM giả lập, HTTP và build, nhưng các kiểm tra đó không thay thế nghiệm thu bố cục/hiệu ứng trong trình duyệt thật.
 
 Bản Vercel và kết nối Turso online chưa được triển khai/kiểm tra trực tiếp. URL/token hiện tại được giữ; mã tự thêm bảng/trigger và phiên bản phiếu. Cần đưa mã mới lên Vercel để các sửa lỗi áp dụng online. Danh sách riêng vẫn nhập qua khu vực quản trị hoặc công cụ `import:turso`.
+
+## Đợt kiểm tra online tiếp theo
+
+Đã thực hiện kiểm tra HTTPS/API trên Production và nhập danh sách 215 học sinh lên database online ở lượt tiếp theo. Xem [QA-ONLINE.md](QA-ONLINE.md) để biết kết quả mới, phạm vi xác nhận và bản sửa hydration. Các giới hạn ở trên mô tả đợt kiểm tra local ban đầu.

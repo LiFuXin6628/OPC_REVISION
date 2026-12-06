@@ -9,8 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="vi">
-    <body className="flex min-h-screen flex-col">
+  // LINER/Grammarly may add attributes to these document containers before hydration.
+  // Suppression is one level deep; mismatches inside pages/forms still surface.
+  return <html lang="vi" suppressHydrationWarning>
+    <body className="flex min-h-screen flex-col" suppressHydrationWarning>
       <a className="sr-only focus:not-sr-only" href="#main">Đến nội dung chính</a>
       <Header />
       <main id="main" className="flex-1">{children}</main>

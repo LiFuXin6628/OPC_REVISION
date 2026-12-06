@@ -148,3 +148,5 @@ Nếu muốn chuyển cả danh sách lẫn các phiếu local, cấu hình hai 
 Chạy `npm.cmd run test:qa` để kiểm tra schema, lưu hai phiếu, xung đột đồng thời, nhập lại danh sách, chuyển SQLite sang Turso và thao tác nhập trong DOM giả lập. Các kiểm thử dùng database tạm và dữ liệu tổng hợp, không ghi vào database thật. Chi tiết kết quả và cách chạy kiểm tra HTTP/đối chiếu danh sách nằm trong [QA.md](QA.md).
 
 Khi phiếu được người khác sửa sau lúc mở, hệ thống trả thông báo xung đột và giữ nội dung đang nhập. Chọn **Tải lại danh sách** sau khi đối chiếu để nhận phiên bản mới. Khi hết phiên đăng nhập, mở liên kết đăng nhập ở tab mới rồi quay lại lưu. Trong lúc đang lưu, các điều khiển đổi học sinh, ngày khám và loại phiếu được khóa.
+
+Để kiểm tra website online hiện tại, chạy `node scripts/qa-online.mjs` với thông tin đăng nhập quản trị trong môi trường local. Script chỉ đọc dữ liệu, kiểm tra xuất tệp và các yêu cầu không hợp lệ; không tạo hồ sơ khám giả. Kết quả mới nhất và phân tích cảnh báo hydration do tiện ích trình duyệt nằm trong [QA-ONLINE.md](QA-ONLINE.md).
