@@ -5,6 +5,7 @@ import { Action } from "@/components/ui/action";
 import { Activities } from "@/components/public/campaign";
 import { assets, project } from "@/lib/constants";
 import { EventLocations } from "@/components/public/event-locations";
+import { donationsOpen } from "@/lib/donations";
 
 export default function Home() {
   return <>
@@ -16,24 +17,24 @@ export default function Home() {
       <div className="hero-copy motion-intro">
         <p className="lede">Ngày {project.eventDateLabel}, RE:VISION sẽ đến với học sinh {project.school} tại Gia Lai để kiểm tra thị lực, hướng dẫn chăm sóc mắt và hỗ trợ kính phù hợp.</p>
         <div className="cluster">
-          <Action href="/contribute" variant="rose">Ủng hộ dự án <ArrowUpRight aria-hidden="true" /></Action>
+          {donationsOpen && <Action href="/contribute" variant="rose">Ủng hộ dự án <ArrowUpRight aria-hidden="true" /></Action>}
           <Action href="/about" variant="alt">Về dự án <ArrowDownRight aria-hidden="true" /></Action>
         </div>
       </div>
-      <figure className="hero-image motion-intro motion-media">
+      {donationsOpen && <figure className="hero-image motion-intro motion-media">
         <Image src={assets.banner} alt="Minh họa trao tặng gọng kính cho RE:VISION" width={1600} height={400} sizes="(max-width: 1248px) 100vw, 1200px" priority />
-        <figcaption><MapPin size={16} aria-hidden="true" /> Xã Biển Hồ, {project.location} · Hai điểm trường</figcaption>
-      </figure>
+        <figcaption><MapPin size={16} aria-hidden="true" /> Làng Chư Đang Ya, xã Biển Hồ, {project.location}</figcaption>
+      </figure>}
     </section>
     <div className="wrap mt-8"><EventLocations /></div>
     <section className="section wrap stack">
       <h2 data-motion-reveal="heading">Hoạt động tại điểm trường</h2>
       <Activities />
     </section>
-    <section className="wrap mb-12" data-motion-reveal="panel"><div className="feature stack">
+    {donationsOpen && <section className="wrap mb-12" data-motion-reveal="panel"><div className="feature stack">
       <h2>Cùng giúp các em có kính phù hợp</h2>
       <p className="lede">Bạn có thể tặng gọng kính còn tốt, đóng góp kinh phí, hỗ trợ vật tư hoặc đồng hành bằng chuyên môn.</p>
       <div><Action href="/contribute">Xem cách đóng góp <ArrowUpRight aria-hidden="true" /></Action></div>
-    </div></section>
+    </div></section>}
   </>;
 }

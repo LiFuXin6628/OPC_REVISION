@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Banknote, Glasses, HandHeart } from "lucide-react";
 import { Action } from "@/components/ui/action";
 import { project } from "@/lib/constants";
+import { donationsOpen } from "@/lib/donations";
 
 export const metadata = { title: "Đóng góp và tài trợ" };
 
@@ -24,12 +25,18 @@ const waysToHelp = [
 ];
 
 export default function Contribute() {
+  if (!donationsOpen) return <div className="narrow section stack">
+    <p className="eyebrow">RE:VISION</p>
+    <h1 className="page-title">Tạm dừng tiếp nhận ủng hộ</h1>
+    <p className="lede">Đợt quyên góp hiện tại đã tạm dừng. Cảm ơn bạn đã quan tâm và đồng hành cùng dự án.</p>
+    <div><Action href="/about" variant="alt">Xem thông tin dự án</Action></div>
+  </div>;
   return <div className="wrap section stack gap-10">
     <div className="split contribute-intro">
       <header className="stack motion-intro">
         <p className="eyebrow">Đóng góp và tài trợ</p>
         <h1 className="page-title">Đồng hành cùng RE:VISION</h1>
-        <p className="lede">Đồng hành cùng RE:VISION trong chương trình ngày {project.eventDateLabel} tại hai điểm của {project.school}, xã Biển Hồ, Gia Lai, để các em được kiểm tra thị lực và có kính phù hợp khi cần.</p>
+        <p className="lede">Đồng hành cùng RE:VISION trong chương trình ngày {project.eventDateLabel} tại {project.school}, làng Chư Đang Ya, xã Biển Hồ, Gia Lai, để các em được kiểm tra thị lực và có kính phù hợp khi cần.</p>
         <div><Action href="#cach-dong-gop" variant="alt">Xem các cách đóng góp</Action></div>
       </header>
       <a className="donation-qr-image" href="/assets/donation-qr.png" target="_blank" rel="noreferrer" aria-label="Mở ảnh mã QR ủng hộ ở tab mới">

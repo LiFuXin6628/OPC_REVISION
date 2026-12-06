@@ -115,3 +115,9 @@ Sau khi đăng nhập, mở mục Sàng lọc để xem dashboard. Chọn Nhập
 Dashboard đếm số phiếu (bao gồm những lần khám lại), số phiếu có dấu hiệu, lượt khám hôm nay và số phiếu có ghi thị lực không kính. Bốn biểu đồ thể hiện số phiếu theo lớp, theo ngày điền, số phiếu ghi nhận từng dấu hiệu và số lượng nhóm có/chưa ghi nhận dấu hiệu. Một phiếu có thể có nhiều dấu hiệu. Dashboard tổng hợp toàn bộ dữ liệu, bộ lọc bên dưới áp dụng cho danh sách phiếu.
 
 Tải Excel xuất bản chụp dữ liệu hiện có ở máy chủ. Biểu đồ là ảnh có bảng số liệu kèm theo, cần xuất lại để nhận dữ liệu mới. Google Sheets trực tiếp vẫn ghi phiếu vào các tab theo ngày.
+
+## Tạm dừng và mở lại ủng hộ
+
+DONATIONS_OPEN mặc định tắt. Khi tắt, menu máy tính/điện thoại, các nút và khối kêu gọi đóng góp cùng banner quyên góp trên trang chủ được ẩn. Link /contribute hiển thị thông báo tạm dừng và không hiển thị QR.
+
+Để mở đợt mới, cập nhật nội dung cần thiết rồi đặt DONATIONS_OPEN=true trong Vercel Environment Variables của Production và deploy lại. Local đặt cùng biến trong .env.local và khởi động lại máy chủ. Code phần ủng hộ được giữ để dùng cho đợt sau.

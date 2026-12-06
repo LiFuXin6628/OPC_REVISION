@@ -56,7 +56,7 @@ button:disabled{cursor:wait;opacity:.65}
 .public-pages .feature{background:var(--blush);border-color:var(--pink-line)}
 .public-pages .feature h2{color:var(--action)}
 .public-pages .hero{position:relative;isolation:isolate}
-.public-pages .hero::before{content:"";position:absolute;z-index:-1;inset:0 calc((min(1200px,100vw - 48px) - 100vw)/2) 28%;background:var(--surface);pointer-events:none}
+.public-pages .hero::before{content:"";position:absolute;z-index:-1;inset:0 calc((min(1200px,100vw - 48px) - 100vw)/2);background:var(--surface);pointer-events:none}
 .hero-image{grid-column:1/-1;margin:0;min-width:0}
 .hero-image img{display:block;width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--line);box-shadow:0 12px 24px #0b607a14}
 .hero-image figcaption{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:.82rem;color:var(--muted)}
@@ -153,9 +153,9 @@ td:nth-child(5),td:nth-child(6){min-width:180px;overflow-wrap:anywhere}
 .event-location-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
 .event-location-heading h2{font-size:clamp(1.5rem,3vw,2.4rem);max-width:24ch}
 .event-date{display:flex;align-items:center;gap:10px;white-space:nowrap;background:var(--white);color:var(--primary);padding:12px 16px;border-radius:12px;font-weight:800}
-.event-campus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.event-campus{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:22px;gap:12px}
+.event-campus-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.event-campus{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:22px;gap:16px;grid-template-columns:minmax(130px,.4fr) 1fr;align-items:center}
 .event-map-link{display:flex;align-items:flex-start;gap:10px;min-height:44px;color:var(--primary);text-decoration:underline;text-underline-offset:4px}
 .event-map-link svg{flex:none;margin-top:4px}
 .event-map-link:hover{color:var(--action)}
-@media(max-width:760px){.event-location-heading{flex-direction:column;gap:18px}.event-campus-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.event-location-heading{flex-direction:column;gap:18px}.event-campus{grid-template-columns:1fr}}

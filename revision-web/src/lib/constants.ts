@@ -22,8 +22,7 @@ export const project = {
   eventDate: "2026-12-07",
   eventDateLabel: "07/12/2026",
   campuses: [
-    { name: "Điểm trường chính", address: "Làng Chư Đang Ya, xã Biển Hồ, Gia Lai" },
-    { name: "Phân hiệu", address: "Thôn Chư Jo, xã Biển Hồ, Gia Lai" },
+    { name: "Điểm trường", address: "Làng Chư Đang Ya, xã Biển Hồ, Gia Lai" },
   ],
   location: "Gia Lai",
   email: "revision.project.opc@gmail.com",

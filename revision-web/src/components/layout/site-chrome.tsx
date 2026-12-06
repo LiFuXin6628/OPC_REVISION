@@ -5,11 +5,12 @@ import { assets, project } from "@/lib/constants";
 import { MobileNav } from "./mobile-nav";
 import { cookies } from "next/headers";
 import { isAdmin, sessionCookie } from "@/lib/auth";
+import { donationsOpen } from "@/lib/donations";
 
 const publicLinks = [
   { href: "/", label: "Trang chủ" },
   { href: "/about", label: "Về dự án" },
-  { href: "/contribute", label: "Ủng hộ" },
+  ...(donationsOpen ? [{ href: "/contribute", label: "Ủng hộ" }] : []),
 ];
 
 function Brand() {
