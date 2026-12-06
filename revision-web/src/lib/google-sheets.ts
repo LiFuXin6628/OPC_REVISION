@@ -60,7 +60,7 @@ async function findOrCreateDailyTab(date: string) {
 
 export async function appendSubmission(student: Student) {
   const sheetId = await findOrCreateDailyTab(student.surveyDate);
-  const row = submissionRow({ ...student, id: 0, submittedAt: new Date().toISOString() }).slice(1);
+  const row = submissionRow({ ...student, id: 0, submittedAt: new Date().toISOString() }).slice(1, sheetHeaders.length);
   // Treat input as literal text. Only the application-generated STT cell is a formula.
   const values = [
     { userEnteredValue: { formulaValue: "=ROW()-1" } },

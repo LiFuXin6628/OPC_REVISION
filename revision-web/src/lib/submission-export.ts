@@ -6,7 +6,7 @@ import { chartImage } from "./chart-image";
 import type { Submission } from "@/types";
 
 function rows(submissions: Submission[]) {
-  return [sheetHeaders, ...submissions.map(submissionRow)];
+  return [sheetHeaders, ...submissions.map((student, index) => submissionRow({ ...student, id: index + 1 }))];
 }
 
 export function exportCsv(submissions: Submission[]) {

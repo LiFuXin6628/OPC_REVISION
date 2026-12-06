@@ -17,11 +17,15 @@ export async function appendSubmission(student: Student): Promise<void> {
 }
 
 export async function readSubmissions(): Promise<Submission[]> {
-  switch (storageProvider()) {
-    case "sqlite": return (await import("./local-submissions")).readLocalSubmissions();
-    case "turso": return (await import("./turso-submissions")).readTursoSubmissions();
-    default: return (await import("./google-sheets")).readSubmissions();
+  const provider = storageProvider();
+  if (provider !== "google-sheets") {
+    const [legacy, roster] = await Promise.all([
+      provider === "sqlite" ? (await import("./local-submissions")).readLocalSubmissions() : (await import("./turso-submissions")).readTursoSubmissions(),
+      (await import("./roster-store")).readRosterSubmissions(),
+    ]);
+    return [...legacy, ...roster];
   }
+  return (await import("./google-sheets")).readSubmissions();
 }
 
 export function submissionSheetUrl() {

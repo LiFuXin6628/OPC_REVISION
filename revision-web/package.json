@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test:qa": "node --test tests/roster-regression.cjs tests/roster-workflow.cjs",
     "import:turso": "node scripts/import-sqlite-to-turso.mjs"
   },
   "dependencies": {
@@ -31,6 +32,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "autoprefixer": "^10.4.0",
+    "jsdom": "^26.1.0",
     "postcss": "^8.5.33",
     "tailwindcss": "^3.4.0",
     "typescript": "^5.9.0"
