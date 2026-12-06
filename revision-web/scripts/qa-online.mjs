@@ -44,6 +44,24 @@ for (const path of ["/", "/about", "/contribute", "/login", "/screening", "/scre
   check(!/data-be-installed|data-liner-highlight-ready/.test(html), "Extension attributes absent from server HTML: " + path);
   pages.set(path, html);
 }
+// Root-layout props are carried in React's server stream, not rendered as DOM attributes.
+// Parse the serialized data without executing any scripts from the website.
+const loginDom = new JSDOM(pages.get("/login"));
+const prefix = "self.__next_f.push(";
+const serverTree = [...loginDom.window.document.scripts].flatMap(script => {
+  const text = script.textContent.trim().replace(/;$/, "");
+  if (!text.startsWith(prefix) || !text.endsWith(")")) return [];
+  try {
+    const chunk = JSON.parse(text.slice(prefix.length, -1));
+    return chunk[0] === 1 && typeof chunk[1] === "string" ? [chunk[1]] : [];
+  } catch { return []; }
+}).join("");
+loginDom.window.close();
+const htmlFix = /"html",null,\{"lang":"vi","suppressHydrationWarning":true/.test(serverTree);
+const bodyFix = /"body",null,\{"className":"flex min-h-screen flex-col","suppressHydrationWarning":true/.test(serverTree);
+check(htmlFix, "Deployed html container has hydration compatibility fix");
+check(bodyFix, "Deployed body container has hydration compatibility fix");
+observations.layoutHydrationFixDeployed = htmlFix && bodyFix;
 const rosterResponse = await request("/api/roster?date=" + date, { cookie });
 check(rosterResponse.status === 200, "Online database roster read", rosterResponse.status);
 check(/private.*no-store/.test(rosterResponse.headers.get("cache-control") ?? ""), "Private roster cache policy");

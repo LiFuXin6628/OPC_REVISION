@@ -41,7 +41,7 @@ Bản sửa dùng `suppressHydrationWarning` **chỉ trên hai thẻ chứa `<ht
 
 Tham khảo: [nguyên nhân hydration của Next.js](https://nextjs.org/docs/messages/react-hydration-error) và [phạm vi một cấp của suppressHydrationWarning trong React](https://react.dev/reference/react-dom/client/hydrateRoot#suppressing-unavoidable-hydration-mismatch-errors).
 
-Bản sửa hydration hiện nằm trong mã local và cần được commit/push/deploy để áp dụng lên Vercel. Việc nhập 215 học sinh đã thực hiện trực tiếp online và không cần chờ deploy.
+Bản sửa hydration ban đầu được chuẩn bị trong mã local. Sau khi người dùng commit/push, đợt hậu kiểm bên dưới đã xác nhận bản sửa có trên Vercel. Việc nhập 215 học sinh đã thực hiện trực tiếp online và dữ liệu vẫn được giữ sau deploy.
 
 ## Chạy lại
 
@@ -71,4 +71,16 @@ Dịch vụ trình duyệt nhúng ban đầu không khả dụng. Đã khôi ph�
 
 ## Giới hạn còn lại
 
-Chưa lưu kết quả khám giả hợp lệ hoặc thử ghi đè đồng thời trên hồ sơ y tế Production để giữ dữ liệu học sinh nguyên vẹn. Các tình huống đó được kiểm thử bằng database tổng hợp local/libSQL. Chưa nghiệm thu bản sửa hydration trên deployment mới vì bản sửa vẫn nằm local và cần được deploy. Chưa kiểm tra mọi thiết bị/trình duyệt hoặc mọi tình huống mạng thực tế.
+Chưa lưu kết quả khám giả hợp lệ hoặc thử ghi đè đồng thời trên hồ sơ y tế Production để giữ dữ liệu học sinh nguyên vẹn. Các tình huống đó được kiểm thử bằng database tổng hợp local/libSQL. Chưa kiểm tra mọi thiết bị/trình duyệt hoặc mọi tình huống mạng thực tế.
+
+## Hậu kiểm sau commit/push
+
+Ngày 07/12/2026, sau khi người dùng báo đã commit/push, kiểm tra lại bản Production. Commit local hiện tại: `a61f7dd` (`testing and update workflow`).
+
+- Dữ liệu server của trang đăng nhập đã chứa `suppressHydrationWarning: true` trên đúng cả `<html>` và `<body>`. Đây là xác nhận bản sửa đã đến deployment online; các cờ không xuất thành thuộc tính HTML thông thường nên được đọc từ dữ liệu server của React, không thực thi script tải từ website.
+- Đã bổ sung hai xác nhận này vào `scripts/qa-online.mjs`. Chạy lại đạt **307/307**, không có xác nhận thất bại.
+- Danh sách vẫn có 215 học sinh, khớp nguồn từng mã/tên/lớp/giới tính. Các lớp giữ nguyên 38, 37, 39, 41, 31, 29 em.
+- Đăng nhập, phân quyền, xuất Excel/CSV, 37 cột, hai trang tính, bốn biểu đồ và 22 tài nguyên vẫn đạt.
+- Dữ liệu khám trước/sau đều 0 lượt; bản chụp dữ liệu không đổi, không tạo hồ sơ y tế thử trên Production.
+
+Ở lần hậu kiểm này không còn cửa sổ trình duyệt đang mở. Dịch vụ trình duyệt tách biệt báo `The browser access host is unavailable`. Bộ duyệt tự động từ chối mở hồ sơ Chrome vì có thể khôi phục tab riêng tư ngoài phạm vi RE:VISION; đã hỏi người dùng cho phép trước khi mở hồ sơ đó. Chưa xác nhận lại console bằng trình duyệt thật sau lần deploy này; việc kiểm tra trực tiếp ở mục trên thuộc lần kiểm tra trước deploy.
