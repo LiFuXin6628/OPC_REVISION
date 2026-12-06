@@ -11,6 +11,13 @@ export const symptoms = [
   "Không đọc được chữ nhỏ trên bảng từ cự ly bình thường",
 ] as const;
 
+// Paper question 5 asks about blurry images; retain the previous wording for legacy records.
+export const paperSymptoms = symptoms.map((label, index) => index === 4 ? "Thấy hình ảnh bị nhoè / không rõ" : label);
+export const combinedSymptomLabels = symptoms.map((label, index) => index === 4 ? "Nhìn mờ / không rõ (phiếu cũ: nhìn đôi hoặc mờ chữ)" : label);
+export function symptomLabel(index: number, fromRoster: boolean) {
+  return (fromRoster ? paperSymptoms : symptoms)[index];
+}
+
 export const grades = [
   "1A", "1B", "1C", "2A", "2B", "2C", "3A", "3B", "3C",
   "4A", "4B", "4C", "5A", "5B", "5C",

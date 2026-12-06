@@ -35,7 +35,7 @@ Quản trị viên đăng nhập qua `/login` để nhìn thấy mục **Sàng l
 
 Đặt `SUBMISSION_STORAGE=sqlite` trong `.env.local` để dùng cơ sở dữ liệu SQLite trên máy chạy website. Ứng dụng tạo `.data/revision.sqlite` khi đọc hoặc lưu phiếu lần đầu. Tắt và mở lại website vẫn giữ nguyên các phiếu đã lưu. Để sao lưu, dừng máy chủ rồi sao chép tệp SQLite đến nơi dành riêng cho ban tổ chức.
 
-Mở [trang quản trị](http://localhost:3000/login), đăng nhập rồi bấm **Tải Excel** hoặc **Tải CSV**. Cả hai nút xuất toàn bộ phiếu, kể cả khi bảng đang lọc. Excel gồm đúng hai trang tính: Phieu sang loc chứa toàn bộ dữ liệu 32 cột và Dashboard chứa bốn biểu đồ cùng số liệu tổng hợp. Biểu đồ Excel được nhúng dưới dạng ảnh tại thời điểm xuất. CSV có một bảng, gồm cột ngày điền phiếu để lọc. Để xem đủ các tab trên Google Sheets khi dùng SQLite, tải Excel và mở tệp bằng Google Sheets trên Google Drive. Giữ các tệp xuất ở nơi riêng tư vì chúng chứa hồ sơ học sinh.
+Mở [trang quản trị](http://localhost:3000/login), đăng nhập rồi bấm **Tải Excel** hoặc **Tải CSV**. Cả hai nút xuất toàn bộ phiếu, kể cả khi bảng đang lọc. Excel gồm hai trang tính: **Phieu sang loc** chứa 37 cột (gồm mã học sinh, trạng thái và ngày điền riêng của hai phiếu) và **Dashboard** chứa bốn biểu đồ cùng số liệu tổng hợp. Biểu đồ Excel được nhúng dưới dạng ảnh tại thời điểm xuất. CSV có cùng các cột dữ liệu. Có thể mở Excel bằng Google Sheets trên Google Drive. Giữ các tệp xuất ở nơi riêng tư vì chúng chứa hồ sơ học sinh.
 
 Khi chuyển sang `SUBMISSION_STORAGE=google-sheets`, ứng dụng đọc và ghi trực tiếp vào bảng tính đã cấu hình. Muốn chuyển các phiếu local, tải CSV trước khi đổi chế độ và nhập vào tab `Submissions` của bảng tính mới còn trống. Giữ ngày khám ở dạng văn bản ISO `YYYY-MM-DD`. Dữ liệu giữa hai nguồn được chuyển thủ công.
 
@@ -51,7 +51,7 @@ Trong Vercel → project opc-revision → Environment Variables, chọn Producti
 | TURSO_DATABASE_URL | URL của database, dạng libsql://…turso.io hoặc HTTPS |
 | TURSO_AUTH_TOKEN | Token có quyền đọc và ghi |
 
-Đặt token ở loại Secret. Giữ ba biến ADMIN_USERNAME, ADMIN_PASSWORD và JWT_SECRET cho đăng nhập. Sau khi lưu cấu hình, deploy mã mới từ GitHub rồi Redeploy nếu cần áp dụng biến mới. Ứng dụng tự tạo bảng submissions ở lần đọc/ghi đầu tiên, rồi lưu toàn bộ thông số phiếu trong bảng này. Dashboard và Excel đọc từ cùng nguồn Turso. Các biến GOOGLE_* chỉ được dùng khi chủ động chọn google-sheets.
+Đặt token ở loại Secret. Giữ ba biến ADMIN_USERNAME, ADMIN_PASSWORD và JWT_SECRET cho đăng nhập. Sau khi lưu cấu hình, deploy mã mới từ GitHub rồi Redeploy nếu cần áp dụng biến mới. Ứng dụng tự tạo bảng submissions cho phiếu cũ và hai bảng roster_students, roster_visits cho luồng nhập theo danh sách. Dashboard và Excel đọc từ cùng nguồn Turso. Các biến GOOGLE_* chỉ được dùng khi chủ động chọn google-sheets.
 
 Local có thể tiếp tục đặt SUBMISSION_STORAGE=sqlite trong .env.local. Muốn kiểm tra bằng cùng database online, đặt SUBMISSION_STORAGE=turso và hai biến TURSO_* vào .env.local rồi khởi động lại máy chủ. Chọn database riêng cho dữ liệu thử.
 
@@ -93,10 +93,10 @@ Tạo bí mật ngẫu nhiên bằng `node -e "console.log(require('node:crypto'
 1. Import repo vào Vercel, chọn preset **Next.js** và đặt **Root Directory** thành `revision-web`.
 2. Chọn phiên bản Node.js 22 hoặc mới hơn. Đặt `SUBMISSION_STORAGE=turso`, thêm `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` và ba biến đăng nhập trong **Settings → Environment Variables** cho môi trường cần dùng. Dùng bảng tính riêng cho các lần thử nếu cấu hình Preview.
 3. Deploy. Các API dùng Node.js Functions. Edge Middleware kiểm tra phiên trên `/dashboard` và `/screening`. Trang và API quản trị cũng kiểm tra phiên trước khi truy xuất hoặc ghi dữ liệu. Cấu hình biến mới cần được áp dụng bằng một deployment mới.
-4. Trên tên miền HTTPS, kiểm tra một phiếu thử từ lúc điền đến lúc xuất được đủ 32 cột trong Excel. Đăng nhập, lọc phiếu và tải cả Excel lẫn CSV. Xóa bản ghi thử trước khi mở đợt sàng lọc.
+4. Trên tên miền HTTPS, kiểm tra hai phiếu của cùng học sinh được ghép thành một hàng và xuất đủ 37 cột trong Excel. Đăng nhập, lọc phiếu và tải cả Excel lẫn CSV. Dùng database riêng cho dữ liệu thử.
 5. Nếu cấu hình Vercel Firewall, đặt giới hạn yêu cầu phù hợp cho `POST /api/auth` và `POST /api/screening`.
 
-`npm.cmd run typecheck` kiểm tra TypeScript. `npm.cmd run build` tạo bản production và `npm.cmd start` chạy bản build. Trong bảng điều khiển, KPI “Có dấu hiệu cần kiểm tra” đếm phiếu có ít nhất một dấu hiệu được chọn. Mỗi lần khám là một phiếu. Các lần khám lại được giữ trong lịch sử và phân theo ngày điền phiếu. Phiếu cùng ngày nằm chung một tab. Ứng dụng giữ các phiếu có cùng tên vì học sinh có thể trùng tên. Ngày khám mặc định và KPI hôm nay dùng múi giờ Việt Nam. Excel và CSV xuất toàn bộ phiếu.
+`npm.cmd run typecheck` kiểm tra TypeScript. `npm.cmd run build` tạo bản production và `npm.cmd start` chạy bản build. Trong bảng điều khiển, KPI “Có dấu hiệu cần kiểm tra” đếm phiếu có ít nhất một dấu hiệu được chọn. Hai phần nhập theo danh sách được tổng hợp thành một lượt khám; lần khám lại ngày khác được giữ riêng. Học sinh trùng tên được phân biệt bằng mã. Ngày khám mặc định và KPI hôm nay dùng múi giờ Việt Nam. Excel và CSV xuất toàn bộ lượt đã nhập ít nhất một phần, có cột ngày để lọc.
 
 Tài liệu tham khảo: [Google Sheets API](https://developers.google.com/workspace/sheets/api/quickstart), [Next.js Middleware](https://nextjs.org/docs/15/app/api-reference/file-conventions/middleware), [Biến môi trường Vercel](https://vercel.com/docs/environment-variables).
 
@@ -106,7 +106,7 @@ Phiếu gồm trường học và ngày điền phiếu, cùng sáu thông số 
 
 Trường học mặc định là **Trường TH&THCS Chư Đang Ya** và có thể chỉnh trong phiếu. Lớp gồm 1A, 1B, 1C đến 5A, 5B, 5C. Dữ liệu đã lưu với tên lớp cũ được giữ nguyên và vẫn có thể lọc, xem hoặc xuất.
 
-Ngày điền phiếu quyết định tab xuất, còn ngày khám ghi nhận ngày thực hiện khám. Với dữ liệu cũ thiếu trường mới, phần thông số để trống và ngày điền phiếu được lấy từ thời gian nộp.
+Ngày khám ghi nhận đợt khám. Ngày điền phiếu được lưu riêng trong từng phần; hàng dữ liệu tổng hợp dùng ngày điền phiếu dấu hiệu nếu đã có, sau đó đến ngày điền kết quả khám. Excel có một tab dữ liệu để lọc theo ngày và một tab dashboard. Với dữ liệu cũ thiếu trường mới, phần thông số để trống và ngày điền phiếu được lấy từ thời gian nộp.
 
 ## Dashboard trực tiếp
 
@@ -121,3 +121,30 @@ Tải Excel xuất bản chụp dữ liệu hiện có ở máy chủ. Biểu đ
 DONATIONS_OPEN mặc định tắt. Khi tắt, menu máy tính/điện thoại, các nút và khối kêu gọi đóng góp cùng banner quyên góp trên trang chủ được ẩn. Link /contribute hiển thị thông báo tạm dừng và không hiển thị QR.
 
 Để mở đợt mới, cập nhật nội dung cần thiết rồi đặt DONATIONS_OPEN=true trong Vercel Environment Variables của Production và deploy lại. Local đặt cùng biến trong .env.local và khởi động lại máy chủ. Code phần ủng hộ được giữ để dùng cho đợt sau.
+
+## Nhập hai phiếu theo danh sách học sinh
+
+Sau khi đăng nhập, chọn **Danh sách học sinh** trên trang Sàng lọc hoặc **Nhập theo học sinh** trong Quản lý. Đường dẫn trực tiếp: `/screening/students`. Dashboard sàng lọc, quản lý và phiếu cũ vẫn được giữ.
+
+Danh sách gốc đã được chuyển thành tệp riêng `.data/student-roster.json`: 215 học sinh thuộc 3A (38), 3B (37), 4A (39), 4B (41), 5A (31), 5B (29). Tệp chỉ chứa mã, họ tên, lớp, giới tính và trường; không nhập các cột dân tộc, nơi ở từ tài liệu gốc. `.data/` được Git bỏ qua. Không đưa danh sách vào `public/` hoặc commit lên GitHub.
+
+1. Chọn **Ngày khám / đợt khám**, rồi lọc lớp, tìm tên hoặc kết hợp cả hai. Tìm kiếm hỗ trợ tên không dấu; gợi ý chỉ lấy học sinh thuộc lớp đang chọn. Dùng phím mũi tên và Enter để chọn gợi ý.
+2. Chọn học sinh và mở **Phiếu kết quả khám** hoặc **Phiếu dấu hiệu**. Có thể nhập một loại phiếu cho nhiều học sinh trước, rồi quay lại nhập loại còn lại.
+3. Nhập dấu hiệu bằng số `1, 3, 7, 10` (hoặc phân cách bằng khoảng trắng). Số thứ tự từ trái sang phải rồi xuống dòng, giống ảnh phiếu gốc. Các ô chọn cập nhật theo số đã nhập. Phiếu không đánh dấu dấu hiệu nào cần xác nhận riêng.
+4. Bấm lưu trước khi chuyển học sinh hoặc loại phiếu. Bảng bên trái hiển thị trạng thái riêng của hai phiếu theo ngày khám.
+
+Hai phần được ghép bằng **mã học sinh + ngày khám**, không ghép bằng tên. Học sinh trùng tên có mã riêng; nhập lại cùng loại phiếu sẽ cập nhật phần đó, giữ nguyên phần kia. Khám lại ngày khác tạo lần khám mới. Nhập hai phiếu đồng thời không ghi đè lẫn nhau. Dữ liệu cũ ở bảng `submissions` vẫn được đọc và xuất nhưng không tự ghép theo tên để tránh ghép nhầm.
+
+SQLite/Turso tự tạo thêm `roster_students` và `roster_visits`; tiếp tục dùng cùng Database URL và token đọc/ghi hiện tại. Không cần tạo database mới hoặc đổi khóa. Các phiếu chưa nhập dấu hiệu được đánh dấu **Chưa nhập**, để trống kết quả dấu hiệu trong Excel và được phân biệt trên biểu đồ. Không coi phiếu còn thiếu là học sinh không có dấu hiệu.
+
+### Đưa danh sách lên bản Vercel
+
+Sau khi deploy mã mới và đặt `SUBMISSION_STORAGE=turso`, đăng nhập trên website online, mở `/screening/students` → **Nhập danh sách từ tệp riêng** → chọn `.data/student-roster.json` trên máy. Nhập lại cùng mã và cùng thông tin nhận diện giữ nguyên kết quả khám. Mã đã gắn với họ tên, lớp hoặc giới tính khác sẽ bị chặn để tránh chuyển nhầm hồ sơ. Kiểm tra tổng số hiển thị là 215. Danh sách lưu trên Turso, không tự đi theo GitHub/Vercel vì tệp riêng đã được bỏ qua.
+
+Nếu muốn chuyển cả danh sách lẫn các phiếu local, cấu hình hai biến `TURSO_*` trong `.env.local` rồi chạy `npm.cmd run import:turso`. Công cụ chuyển cả hai bảng mới; chạy lại không tạo thêm cùng học sinh/ngày khám và chỉ bổ sung phần phiếu online còn trống. Các phần đã có online được ưu tiên giữ nguyên. Luồng danh sách học sinh cần SQLite hoặc Turso; chế độ Google Sheets chỉ hỗ trợ phiếu cũ.
+
+## Kiểm thử hồi quy
+
+Chạy `npm.cmd run test:qa` để kiểm tra schema, lưu hai phiếu, xung đột đồng thời, nhập lại danh sách, chuyển SQLite sang Turso và thao tác nhập trong DOM giả lập. Các kiểm thử dùng database tạm và dữ liệu tổng hợp, không ghi vào database thật. Chi tiết kết quả và cách chạy kiểm tra HTTP/đối chiếu danh sách nằm trong [QA.md](QA.md).
+
+Khi phiếu được người khác sửa sau lúc mở, hệ thống trả thông báo xung đột và giữ nội dung đang nhập. Chọn **Tải lại danh sách** sau khi đối chiếu để nhận phiên bản mới. Khi hết phiên đăng nhập, mở liên kết đăng nhập ở tab mới rồi quay lại lưu. Trong lúc đang lưu, các điều khiển đổi học sinh, ngày khám và loại phiếu được khóa.

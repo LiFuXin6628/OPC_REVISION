@@ -6,9 +6,9 @@ import { useScreeningForm } from "@/hooks/use-screening-form";
 import { EyeFields } from "./eye-fields";
 
 export function ScreeningForm({ date }: { date: string }) {
-  const { submit, submitting, error } = useScreeningForm();
+  const { submit, submitting, error, expired, markDirty } = useScreeningForm();
 
-  return <form method="post" onSubmit={submit} className="card stack gap-7">
+  return <form method="post" onSubmit={submit} onChange={markDirty} className="card stack gap-7">
     <fieldset disabled={submitting} className="stack">
       <legend>Thông tin học sinh</legend>
       <label className="field">Họ và tên học sinh (bắt buộc)
@@ -63,6 +63,7 @@ export function ScreeningForm({ date }: { date: string }) {
     </label>
     <p className="text-sm">Thông tin được lưu để ban tổ chức quản lý đợt sàng lọc. Chỉ nhập thông tin cần thiết cho việc hỗ trợ học sinh.</p>
     {error && <p className="error" role="alert">{error}</p>}
+    {expired && <a href="/login" target="_blank" rel="noopener noreferrer" className="text-link">Đăng nhập ở tab mới</a>}
     <div>
       <button className="button" disabled={submitting}>
         <Send aria-hidden="true" /> {submitting ? "Đang lưu phiếu…" : "Gửi phiếu sàng lọc"}

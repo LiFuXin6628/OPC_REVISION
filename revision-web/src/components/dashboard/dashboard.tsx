@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnalyticsPanel } from "./analytics-panel";
 import { useLiveSubmissions } from "@/hooks/use-live-submissions";
-import { grades, symptoms } from "@/lib/constants";
+import { grades, combinedSymptomLabels as symptoms, symptomLabel } from "@/lib/constants";
 import type { Submission } from "@/types";
 
 function normalize(value: string) {
@@ -49,7 +49,7 @@ export function Dashboard({ submissions: initialSubmissions, sheetUrl, today, lo
   return <div className="stack gap-6">
     <div className="cluster justify-between">
       <div className="cluster">
-        <Link className="button" href="/screening?view=form">Nhập phiếu sàng lọc</Link>
+        <Link className="button" href="/screening/students">Nhập theo học sinh</Link>
         {!loadFailed && <>
         <a className="button" href="/api/submissions?format=xlsx"><Download aria-hidden="true" /> Tải Excel</a>
         <a className="button alt" href="/api/submissions?format=csv"><Download aria-hidden="true" /> Tải CSV</a>
@@ -58,7 +58,7 @@ export function Dashboard({ submissions: initialSubmissions, sheetUrl, today, lo
       </div>
       <button className="button alt" disabled={pending} onClick={logout}><LogOut aria-hidden="true" /> Đăng xuất</button>
     </div>
-    {!loadFailed && <p className="text-sm">Excel gồm hai trang tính: dữ liệu phiếu và dashboard biểu đồ, chứa đủ thông số của hai mắt. CSV chứa toàn bộ phiếu trong một bảng.{!sheetUrl && " Để xem nhiều trang tính trên Google Sheets, tải Excel rồi mở tệp bằng Google Sheets trên Google Drive."}</p>}
+    {!loadFailed && <p className="text-sm">Excel gồm hai trang tính: dữ liệu phiếu và dashboard biểu đồ, chứa đủ thông số của hai mắt, mã học sinh và trạng thái hai phiếu. CSV chứa toàn bộ phiếu trong một bảng.{!sheetUrl && " Để xem nhiều trang tính trên Google Sheets, tải Excel rồi mở tệp bằng Google Sheets trên Google Drive."}</p>}
     {message && <p className="error" role="alert">{message}</p>}
     {loadFailed ? <div className="error stack" role="alert"><p>Không thể đọc dữ liệu sàng lọc. Vui lòng thử lại hoặc kiểm tra cấu hình lưu trữ.</p><div><a href="/dashboard" className="text-link font-bold">Thử tải lại</a></div></div> : <>
     <p className="text-sm" role="status">{status}</p>
@@ -95,7 +95,7 @@ export function Dashboard({ submissions: initialSubmissions, sheetUrl, today, lo
         <table>
           <thead><tr>{["Họ và tên", "Trường học", "Lớp", "Giới tính", "Ngày khám", "Ngày điền phiếu", "Kết quả mắt", "Dấu hiệu", "Ghi chú"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
           <tbody>{visible.map(student => <tr key={student.id}>
-            <td>{student.name}</td><td>{student.school || "—"}</td><td>{student.grade}</td><td>{student.gender || "—"}</td><td>{student.date}</td><td>{student.surveyDate}</td>
+            <td>{student.name}{student.rosterStudentId&&<div className="text-xs mt-2">Khám {student.examCompleted?"✓":"chưa nhập"} · Dấu hiệu {student.symptomsCompleted?"✓":"chưa nhập"}<br/><Link className="text-brand underline" href="/screening/students">Mở danh sách học sinh</Link></div>}</td><td>{student.school || "—"}</td><td>{student.grade}</td><td>{student.gender || "—"}</td><td>{student.date}</td><td>{student.surveyDate}</td>
             <td><details><summary className="cursor-pointer font-bold">Xem thông số</summary>
               {[{ label: "Mắt trái", eye: student.leftEye }, { label: "Mắt phải", eye: student.rightEye }].map(({ label, eye }) => <div key={label} className="mb-3 min-w-48">
                 <strong>{label}</strong>
@@ -106,8 +106,8 @@ export function Dashboard({ submissions: initialSubmissions, sheetUrl, today, lo
               </div>)}
             </details></td>
             <td>{student.symptoms.length ? <details><summary className="cursor-pointer font-bold">{student.symptoms.length} dấu hiệu</summary>
-              <ul className="list-disc pl-5">{student.symptoms.map(index => <li key={index}>{symptoms[index]}</li>)}</ul>
-            </details> : "Chưa ghi nhận"}</td>
+              <ul className="list-disc pl-5">{student.symptoms.map(index => <li key={index}>{symptomLabel(index, Boolean(student.rosterStudentId))}</li>)}</ul>
+            </details> : student.symptomsCompleted === false ? "Chưa nhập phiếu dấu hiệu" : "Không ghi nhận dấu hiệu"}</td>
             <td className="whitespace-pre-wrap">{student.notes || "—"}</td>
           </tr>)}</tbody>
         </table>
@@ -116,4 +116,3 @@ export function Dashboard({ submissions: initialSubmissions, sheetUrl, today, lo
     </>}
   </div>;
 }
-

@@ -22,7 +22,7 @@ function database() {
   return client;
 }
 
-async function readyDatabase() {
+export async function readyDatabase() {
   const db = database();
   initialized ??= db.execute(submissionTableSql).catch(error => {
     initialized = undefined;
